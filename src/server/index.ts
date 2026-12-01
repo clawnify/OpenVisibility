@@ -292,7 +292,10 @@ app.patch("/api/settings", async (c) => {
   }
   if (b.cadence === "weekly" || b.cadence === "off") set("cadence", b.cadence);
   if (b.agent_id === null || typeof b.agent_id === "string") set("agent_id", b.agent_id || null);
-  if (sets.length) await run(`UPDATE settings SET ${sets.join(", ")} WHERE id = 1`, params);
+  if (sets.length) {
+    await getSettings(); // creates the row on a fresh install, so the update has something to change
+    await run(`UPDATE settings SET ${sets.join(", ")} WHERE id = 1`, params);
+  }
   if (b.cadence !== undefined) {
     const s = await getSettings();
     if (s.cadence === "off" && !(await activeRun())) await book(c.env, originOf(c), null).catch(() => undefined);
