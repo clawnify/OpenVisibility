@@ -47,7 +47,11 @@ interface SettingsRow extends Omit<Settings, "aliases" | "engines"> {
 }
 
 export async function getSettings(): Promise<Settings> {
-  const r = await get<SettingsRow>("SELECT * FROM settings WHERE id = 1");
+  let r = await get<SettingsRow>("SELECT * FROM settings WHERE id = 1");
+  if (!r) {
+    await run("INSERT OR IGNORE INTO settings (id) VALUES (1)");
+    r = await get<SettingsRow>("SELECT * FROM settings WHERE id = 1");
+  }
   if (!r) throw new Error("Settings are missing: the database schema was not applied");
   return { ...r, aliases: parseList(r.aliases), engines: parseList(r.engines).filter(isEngine) };
 }

@@ -1,7 +1,8 @@
 -- OpenVisibility: how often AI answers name and recommend your brand.
 -- One schema, edited in place. Each deployed app tracks its own migrations.
 
--- The brand being tracked, the market it sells in, and the schedule. One row.
+-- The brand being tracked, the market it sells in, and the schedule. One row,
+-- created by the app on first read (the schema holds no data).
 CREATE TABLE IF NOT EXISTS settings (
   id INTEGER PRIMARY KEY CHECK (id = 1),
   brand TEXT NOT NULL DEFAULT '',
@@ -23,7 +24,6 @@ CREATE TABLE IF NOT EXISTS settings (
   -- The agent fixes are handed to, when the workspace has more than one.
   agent_id TEXT
 );
-INSERT OR IGNORE INTO settings (id) VALUES (1);
 
 CREATE TABLE IF NOT EXISTS competitors (
   id TEXT PRIMARY KEY,
