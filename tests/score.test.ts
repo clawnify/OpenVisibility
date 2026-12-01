@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { bareDomain, citesDomain, cleanCitations, firstIndex, knownBrands, mentionsIn, scoreboard } from "../src/server/score.ts";
-import { readResult } from "../src/server/engines.ts";
+import { readPosted, readResult } from "../src/server/engines.ts";
 
 const lumen = { name: "Lumen", domain: "lumenauth.dev", aliases: ["Lumen Auth"] };
 const keystone = { name: "Keystone", domain: "keystone.io", aliases: [] };
@@ -65,4 +65,18 @@ test("AI Mode answers lose Google's highlight markers and keep their references"
 test("ChatGPT answers cite their sources, not the searches they ran", () => {
   const r = readResult("chatgpt", { markdown: "Use X.", sources: [{ url: "https://x.com/a" }], search_results: [{ url: "https://y.com" }] });
   assert.deepEqual(r.citations.map((c) => c.domain), ["x.com"]);
+});
+
+test("posted tasks are matched by the tag DataForSEO echoes in data.tag", () => {
+  // Shape of a real task_post answer (ChatGPT scraper, 2026-12-01), trimmed.
+  const posted = readPosted({
+    status_code: 20000,
+    status_message: "Ok.",
+    tasks: [
+      { id: "12012049-1658-0626-0000-0e48ef5fca4d", status_code: 20100, status_message: "Task Created.", data: { tag: "a1" }, result: null },
+      { id: "x", status_code: 40501, status_message: "Invalid Field: 'keyword'.", data: { tag: "a2" }, result: null },
+    ],
+  });
+  assert.deepEqual(posted.get("a1"), { taskId: "12012049-1658-0626-0000-0e48ef5fca4d" });
+  assert.deepEqual(posted.get("a2"), { error: "Invalid Field: 'keyword'." });
 });

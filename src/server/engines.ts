@@ -47,10 +47,11 @@ interface DfsTask {
   id?: string;
   status_code?: number;
   status_message?: string;
-  tag?: string | null;
+  /** What was posted, echoed back: the tag is here, as `data.tag`. */
+  data?: { tag?: string | null } | null;
   result?: unknown[] | null;
 }
-interface DfsResponse {
+export interface DfsResponse {
   status_code?: number;
   status_message?: string;
   tasks?: DfsTask[] | null;
@@ -76,15 +77,21 @@ export interface Ask {
  * for each that was refused.
  */
 export async function postTasks(env: ConnectionsEnv, engine: Exclude<EngineId, "web">, asks: Ask[], market: Market): Promise<Map<string, { taskId?: string; error?: string }>> {
-  const out = new Map<string, { taskId?: string; error?: string }>();
-  if (!asks.length) return out;
+  if (!asks.length) return new Map();
   const body = asks.map((a) => ({ keyword: a.prompt.slice(0, 2000), location_code: market.location_code, language_code: market.language_code, tag: a.tag }));
   const data = (await connect(DATAFORSEO, env).rawRequest({ method: "POST", endpoint: PATHS[engine].post, body })) as DfsResponse;
+  return readPosted(data);
+}
+
+/** Each posted question's task id, or why it was refused, by the tag it was posted with. */
+export function readPosted(data: DfsResponse): Map<string, { taskId?: string; error?: string }> {
   if (data?.status_code !== 20000) throw new Error(`DataForSEO refused the request: ${data?.status_message ?? "no answer"}`);
+  const out = new Map<string, { taskId?: string; error?: string }>();
   for (const t of data.tasks ?? []) {
-    if (!t.tag) continue;
-    if (t.status_code === 20100 && t.id) out.set(t.tag, { taskId: t.id });
-    else out.set(t.tag, { error: t.status_message ?? `status ${t.status_code}` });
+    const tag = t.data?.tag;
+    if (!tag) continue;
+    if (t.status_code === 20100 && t.id) out.set(tag, { taskId: t.id });
+    else out.set(tag, { error: t.status_message ?? `status ${t.status_code}` });
   }
   return out;
 }
