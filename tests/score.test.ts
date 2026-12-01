@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { bareDomain, citesDomain, cleanCitations, firstIndex, knownBrands, mentionsIn, scoreboard } from "../src/server/score.ts";
-import { readPosted, readResult } from "../src/server/engines.ts";
+import { readPosted, readResult, stripHighlights } from "../src/server/engines.ts";
 
 const lumen = { name: "Lumen", domain: "lumenauth.dev", aliases: ["Lumen Auth"] };
 const keystone = { name: "Keystone", domain: "keystone.io", aliases: [] };
@@ -79,4 +79,10 @@ test("posted tasks are matched by the tag DataForSEO echoes in data.tag", () => 
   });
   assert.deepEqual(posted.get("a1"), { taskId: "12012049-1658-0626-0000-0e48ef5fca4d" });
   assert.deepEqual(posted.get("a2"), { error: "Invalid Field: 'keyword'." });
+});
+
+test("highlight markers never glue two words together", () => {
+  // Seen live: "is` [Highlight start]generally" came out as "isgenerally".
+  assert.equal(stripHighlights("Clawnify is` [Highlight start]generally [Highlight end] `not tailored"), "Clawnify is generally not tailored");
+  assert.equal(stripHighlights("Retool—` [Highlight start] drag and drop [Highlight end] `—try"), "Retool—drag and drop—try");
 });

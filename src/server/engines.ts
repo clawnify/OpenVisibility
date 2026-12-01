@@ -105,6 +105,15 @@ interface ScraperResult {
   items?: Array<{ type?: string; markdown?: string | null; references?: Array<{ url?: string | null; domain?: string | null; title?: string | null }> | null }> | null;
 }
 
+/** Removes AI Mode's highlight markers, keeping a space where two words would otherwise run together. */
+export function stripHighlights(text: string): string {
+  return text.replace(/\s*`?\s*\[Highlight (?:start|end)\]\s*`?\s*/g, (m, at: number, all: string) => {
+    const before = all[at - 1] ?? "";
+    const after = all[at + m.length] ?? "";
+    return /\w/.test(before) && /\w/.test(after) ? " " : "";
+  });
+}
+
 /** The answer text and its cited sources, from a finished task's first result. */
 export function readResult(engine: Exclude<EngineId, "web">, result: unknown): { text: string; citations: Citation[] } {
   const r = (result ?? {}) as ScraperResult;
@@ -112,7 +121,7 @@ export function readResult(engine: Exclude<EngineId, "web">, result: unknown): {
     const blocks = (r.items ?? []).filter((i) => i.markdown);
     return {
       // AI Mode marks the passage Google highlights as `[Highlight start] … [Highlight end]`, in backticks.
-      text: blocks.map((i) => i.markdown!.replace(/`?\s*\[Highlight (?:start|end)\]\s*`?/g, "").trim()).join("\n\n"),
+      text: blocks.map((i) => stripHighlights(i.markdown!).trim()).join("\n\n"),
       citations: cleanCitations(blocks.flatMap((i) => i.references ?? [])),
     };
   }
