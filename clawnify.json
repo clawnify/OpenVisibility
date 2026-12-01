@@ -1,0 +1,46 @@
+{
+  "$schema": "https://app.clawnify.com/schema/v1/clawnify.json",
+  "version": 1,
+  "name": "AI visibility",
+  "description": "Tracks how often ChatGPT, Gemini and Google AI Mode name and recommend your brand for the questions your buyers ask: every answer word for word, the competitors recommended instead, the sites the answers cite, and fixes your agent drafts. Best for answer engine optimization (AEO/GEO), share of voice in AI search, and replacing a paid AI visibility tracker.",
+  "icon": "icon.svg",
+  "tags": ["marketing", "seo", "aeo", "ai-search"],
+
+  "app": {
+    "framework": "react+hono",
+    "database": true,
+    "storage": false,
+    "credentials": ["dataforseo"]
+  },
+
+  "api": {
+    "public_routes": [
+      { "path": "/api/run", "methods": ["POST"] }
+    ]
+  },
+
+  "deploy": {
+    "subtitle": "See which brands AI recommends to your buyers, and fix the answers you lose",
+    "prompts": [
+      {
+        "key": "brand",
+        "label": "Your brand and website",
+        "placeholder": "e.g. Acme, acme.com",
+        "required": true
+      },
+      {
+        "key": "sells",
+        "label": "What do you sell, and to whom?",
+        "type": "textarea",
+        "placeholder": "e.g. Scheduling software for physiotherapy clinics in the UK"
+      },
+      {
+        "key": "competitors",
+        "label": "Which competitors do buyers compare you with?",
+        "placeholder": "e.g. Cliniko, Jane, Practice Better"
+      }
+    ]
+  },
+
+  "agent": "agent.md"
+}
